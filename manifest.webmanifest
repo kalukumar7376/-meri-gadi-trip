@@ -1,6 +1,6 @@
 {
-  "name": "मेरी गाड़ी ट्रिप बुक",
-  "short_name": "ट्रिप बुक",
+  "name": "my trip ",
+  "short_name": "my trip",
   "lang": "hi",
   "start_url": "./index.html",
   "scope": "./",
