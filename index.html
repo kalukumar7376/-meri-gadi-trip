@@ -28,7 +28,7 @@ input{width:100%;padding:12px;border:1px solid #cbd6dd;border-radius:10px;font-s
 .empty{text-align:center;padding:30px 12px;color:var(--muted);background:white;border-radius:15px}
 .hidden{display:none!important}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:10px 2px}
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"></head>
+</head>
 <body>
 <header>
 <h1>🚛 मेरी गाड़ी ट्रिप बुक</h1>
@@ -60,6 +60,12 @@ input{width:100%;padding:12px;border:1px solid #cbd6dd;border-radius:10px;font-s
 </div>
 <div class="result"><span>कुल चले किलोमीटर</span><strong id="kmResult">0 KM</strong></div>
 <label>कुल डीजल (लीटर)</label><input id="diesel" type="number" min="0.1" step="0.1" required placeholder="जैसे 100">
+<h2 style="margin-top:20px">रोड खर्चे का हिसाब (पूरी ट्रिप)</h2>
+<div class="grid">
+ <div><label>रोड खर्चा मिला (₹)</label><input id="roadReceived" type="number" min="0" step="1" value="0" required placeholder="जैसे 3000"></div>
+ <div><label>रोड खर्चा खर्च हुआ (₹)</label><input id="roadSpent" type="number" min="0" step="1" value="0" required placeholder="जैसे 1800"></div>
+</div>
+<div class="result"><span>रोड खर्चे में बचत</span><strong id="roadBalance">₹0</strong></div>
 <p class="hint" id="daysResult">ट्रिप के दिन: तारीख चुनें</p>
 <button type="submit" style="width:100%;margin-top:8px">💾 ट्रिप सेव करें</button>
 </form>
@@ -95,6 +101,13 @@ function calc(){
  $('daysResult').textContent=days>0?'ट्रिप के दिन: '+days+' दिन':'वापसी की तारीख सही चुनें'}
 }
 ['kmStart','kmEnd','date','returnDate'].forEach(id=>$(id).addEventListener('input',calc));
+function calcRoad(){
+ const received=Number($('roadReceived').value||0), spent=Number($('roadSpent').value||0);
+ const balance=received-spent;
+ $('roadBalance').textContent=(balance<0?'-₹':'₹')+Math.abs(balance).toLocaleString('en-IN');
+ $('roadBalance').style.color=balance<0?'var(--red)':'var(--green)';
+}
+['roadReceived','roadSpent'].forEach(id=>$(id).addEventListener('input',calcRoad));
 $('date').addEventListener('change',()=>{$('returnDate').min=$('date').value;calc()});
 $('tripForm').addEventListener('submit',e=>{
  e.preventDefault();
@@ -103,8 +116,8 @@ $('tripForm').addEventListener('submit',e=>{
  if(end<start){alert('अंतिम मीटर रीडिंग शुरुआती रीडिंग से कम नहीं हो सकती।');return}
  if(days<1){alert('वापसी की तारीख जाने की तारीख के बाद रखें।');return}
  if(diesel<=0){alert('डीजल लीटर सही भरें।');return}
- trips.unshift({id:Date.now(),from:$('from').value.trim(),to:$('to').value.trim(),back:$('back').value.trim(),date:$('date').value,returnDate:$('returnDate').value,kmStart:start,kmEnd:end,km:end-start,diesel,days});
- save();$('tripForm').reset();$('date').value=today;$('returnDate').value=today;calc();show('history');alert('ट्रिप सेव हो गई।');
+ trips.unshift({id:Date.now(),from:$('from').value.trim(),to:$('to').value.trim(),back:$('back').value.trim(),date:$('date').value,returnDate:$('returnDate').value,kmStart:start,kmEnd:end,km:end-start,diesel,days,roadReceived:Number($('roadReceived').value||0),roadSpent:Number($('roadSpent').value||0),roadBalance:Number($('roadReceived').value||0)-Number($('roadSpent').value||0)});
+ save();$('tripForm').reset();$('date').value=today;$('returnDate').value=today;calc();calcRoad();show('history');alert('ट्रिप सेव हो गई।');
 });
 function render(){
  $('tripCount').textContent=trips.length;
@@ -116,6 +129,9 @@ function render(){
  <div class="muted">${esc(t.date)} से ${esc(t.returnDate)} · ${t.days} दिन</div>
  <div class="triprow"><span>कुल किलोमीटर</span><b>${Number(t.km).toLocaleString('en-IN')} KM</b></div>
  <div class="triprow"><span>डीजल</span><b>${Number(t.diesel).toLocaleString('en-IN')} लीटर</b></div>
+ <div class="triprow"><span>रोड खर्चा मिला</span><b>₹${Number(t.roadReceived||0).toLocaleString('en-IN')}</b></div>
+ <div class="triprow"><span>रोड खर्चा खर्च हुआ</span><b>₹${Number(t.roadSpent||0).toLocaleString('en-IN')}</b></div>
+ <div class="triprow"><span>रोड खर्चा बचा</span><b style="color:${Number(t.roadBalance||0)<0?'var(--red)':'var(--green)'}">${Number(t.roadBalance||0)<0?'-':''}₹${Math.abs(Number(t.roadBalance||0)).toLocaleString('en-IN')}</b></div>
  <div class="triprow"><span>मीटर रीडिंग</span><b>${t.kmStart} – ${t.kmEnd}</b></div>
  <div class="actions"><button class="danger" onclick="removeTrip(${t.id})">ट्रिप हटाएँ</button></div>
  </article>`).join('');
@@ -129,7 +145,7 @@ function exportCSV(){
  const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
  a.href=url;a.download='meri-gadi-trip-hisab.csv';a.click();URL.revokeObjectURL(url);
 }
-render();calc();
+render();calc();calcRoad();
 </script>
-<script>if ("serviceWorker" in navigator) { window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{})); }</script></body>
+</body>
 </html>
