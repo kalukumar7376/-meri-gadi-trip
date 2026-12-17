@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<meta name="theme-color" content="#173d54">
+<title>गाड़ी ट्रिप बुक</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--navy:#173d54;--blue:#245b78;--bg:#f2f5f7;--text:#17232b;--muted:#60717c;--line:#dce4e9;--green:#16794b;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif}
+header{background:var(--navy);color:white;padding:20px 18px 18px;border-radius:0 0 22px 22px}
+.head-top{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.logo-box{position:relative;width:54px;height:54px;flex-shrink:0;cursor:pointer}
+.logo-box img{width:54px;height:54px;border-radius:14px;object-fit:cover;border:2px solid rgba(255,255,255,0.4);background:#28546a}
+.cam-badge{position:absolute;bottom:-4px;right:-4px;background:#fff;color:#173d54;font-size:11px;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 4px rgba(0,0,0,0.3)}
+h1{font-size:21px;margin:0}header p{margin:0;color:#d8eaf3;font-size:13px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:15px}
+.stat{background:#28546a;border-radius:12px;padding:12px}.stat strong{display:block;font-size:24px}.stat span{font-size:12px;color:#d8eaf3}
+main{max-width:650px;margin:auto;padding:14px}
+.tabs{display:flex;gap:8px;margin-bottom:14px}.tabs button{flex:1}
+button{border:0;border-radius:11px;padding:12px 14px;font-size:15px;font-weight:650;background:var(--blue);color:white;cursor:pointer}
+button.secondary{background:#e2e9ed;color:#263b48}button.danger{background:#fff0ef;color:var(--red);border:1px solid #f4cfcc}
+.panel,.trip{background:white;border:1px solid var(--line);border-radius:15px;padding:15px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 14px}
+label{display:block;font-size:13px;font-weight:650;margin:12px 0 6px}
+input{width:100%;padding:12px;border:1px solid #cbd6dd;border-radius:10px;font-size:16px;background:white;color:var(--text)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.result{background:#eef6f1;border-radius:12px;padding:13px;margin:14px 0}.result span{font-size:12px;color:var(--muted)}.result strong{display:block;color:var(--green);font-size:25px;margin-top:3px}
+.trip h3{font-size:16px;margin:0 0 5px}.muted{color:var(--muted);font-size:12px}
+.triprow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #edf0f2;font-size:14px}.triprow:last-of-type{border:0}
+.actions{display:flex;gap:8px;margin-top:12px}.actions button{flex:1;font-size:13px;padding:10px}
+.empty{text-align:center;padding:30px 12px;color:var(--muted);background:white;border-radius:15px}
+.hidden{display:none!important}.hint{font-size:12px;color:var(--muted);line-height:1.5;margin:10px 2px}
+.reg-overlay{position:fixed;inset:0;background:var(--navy);z-index:999;display:flex;align-items:center;justify-content:center;padding:18px}
+.reg-card{background:white;border-radius:18px;padding:24px 20px;width:100%;max-width:400px;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,0.3)}
+.reg-card img{width:76px;height:76px;border-radius:16px;margin-bottom:10px}
+.reg-card h2{margin:0 0 6px;color:var(--navy)}
+.reg-card p{font-size:13px;color:var(--muted);margin:0 0 14px}
+.reg-card label{text-align:left}
+.user-badge{font-size:11px;color:#b8d7e8;margin-top:4px}
+</style>
+</head>
+<body>
+
+<div id="regOverlay" class="reg-overlay hidden">
+  <div class="reg-card">
+    <img src="icon-192.png" alt="Logo">
+    <h2>मेरी गाड़ी ट्रिप बुक</h2>
+    <p>ऐप शुरू करने के लिए कृपया अपना नाम और मोबाइल नंबर दर्ज करें।</p>
+    <label>आपका नाम</label>
+    <input id="regName" placeholder="जैसे: रमेश कुमार">
+    <label>मोबाइल नंबर (10 अंक)</label>
+    <input id="regPhone" type="tel" maxlength="10" placeholder="जैसे: 9876543210">
+    <button type="button" onclick="registerUser()" style="width:100%;margin-top:16px">🚀 ऐप शुरू करें</button>
+  </div>
+</div>
+
+<header>
+<div class="head-top">
+  <div class="logo-box" onclick="$('photoInput').click()" title="फोटो बदलने के लिए टैप करें">
+    <img id="appPhoto" src="icon-192.png" alt="गाड़ी फोटो">
+    <span class="cam-badge">📷</span>
+  </div>
+  <input type="file" id="photoInput" accept="image/*" class="hidden">
+  <div>
+    <h1 id="appTitle">मेरी गाड़ी ट्रिप बुक</h1>
+    <p>कहाँ गई, कहाँ से वापस आई, किलोमीटर और डीजल का हिसाब</p>
+    <div id="userBadge" class="user-badge"></div>
+  </div>
+</div>
+<div class="stats">
+ <div class="stat"><strong id="tripCount">0</strong><span>कुल ट्रिप</span></div>
+ <div class="stat"><strong id="totalKm">0</strong><span>कुल किलोमीटर</span></div>
+</div>
+</header>
+<main>
+<div class="tabs">
+<button id="newTab" type="button" onclick="show('form')">＋ नई ट्रिप</button>
+<button class="secondary" id="historyTab" type="button" onclick="show('history')">पुराना हिसाब</button>
+</div>
+<section id="formView" class="panel">
+<h2>नई ट्रिप की जानकारी</h2>
+<div id="tripForm">
+<label>गाड़ी कहाँ से चली?</label><input id="from" placeholder="जैसे: कोल्हापुर">
+<label>कहाँ तक गई?</label><input id="to" placeholder="जैसे: मुंबई">
+<label>वापस कहाँ आई?</label><input id="back" placeholder="जैसे: कोल्हापुर">
+<div class="grid">
+ <div><label>जाने की तारीख</label><input id="date" type="date"></div>
+ <div><label>वापसी की तारीख</label><input id="returnDate" type="date"></div>
+</div>
+<h2 style="margin-top:20px">किलोमीटर का हिसाब</h2>
+<div class="grid">
+ <div><label>शुरुआती मीटर रीडिंग</label><input id="kmStart" type="number" step="any" placeholder="50000"></div>
+ <div><label>अंतिम मीटर रीडिंग</label><input id="kmEnd" type="number" step="any" placeholder="50650"></div>
+</div>
+<div class="result"><span>कुल चले किलोमीटर</span><strong id="kmResult">0 KM</strong></div>
+<label>कुल डीजल (लीटर)</label><input id="diesel" type="number" step="any" placeholder="जैसे 100">
+<h2 style="margin-top:20px">रोड खर्चे का हिसाब (पूरी ट्रिप)</h2>
+<div class="grid">
+ <div><label>रोड खर्चा मिला (₹)</label><input id="roadReceived" type="number" step="any" value="0" placeholder="जैसे 3000"></div>
+ <div><label>रोड खर्चा खर्च हुआ (₹)</label><input id="roadSpent" type="number" step="any" value="0" placeholder="जैसे 1800"></div>
+</div>
+<div class="result"><span>रोड खर्चे में बचत</span><strong id="roadBalance">₹0</strong></div>
+<p class="hint" id="daysResult">ट्रिप के दिन: तारीख चुनें</p>
+<button type="button" onclick="saveTripNow()" style="width:100%;margin-top:8px">💾 ट्रिप सेव करें</button>
+</div>
+</section>
+<section id="historyView" class="hidden">
+<div style="display:flex;justify-content:space-between;align-items:center;margin:4px 2px 12px">
+<h2 style="margin:0">पुरानी ट्रिप</h2><button class="secondary" type="button" style="font-size:12px;padding:9px" onclick="exportCSV()">⬇ हिसाब डाउनलोड</button>
+</div>
+<div id="tripList"></div>
+<p class="hint">आपका हिसाब इसी मोबाइल के ब्राउज़र में सेव रहता है। समय-समय पर “हिसाब डाउनलोड” करके बैकअप रख लें।</p>
+</section>
+</main>
+<script>
+if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(()=>{})}
+const $=id=>document.getElementById(id);
+
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbxv8WITllpbEfesZwJBEqoM2D-HfbwuOlKhV-eaLkocR86etfUh_TC8Ti39fqlAPy0aqQ/exec";
+
+function checkUser(){
+  try{
+    const user=JSON.parse(localStorage.getItem('meriGadiUser')||'null');
+    if(user && user.name && user.phone){
+      $('regOverlay').classList.add('hidden');
+      $('userBadge').textContent='👤 '+user.name+' ('+user.phone+')';
+    }else{
+      $('regOverlay').classList.remove('hidden');
+    }
+  }catch(e){
+    $('regOverlay').classList.remove('hidden');
+  }
+}
+
+function registerUser(){
+  const name=$('regName').value.trim();
+  const phone=$('regPhone').value.trim().replace(/\D/g,'');
+  if(!name){alert('कृपया अपना नाम लिखें।');return;}
+  if(phone.length!==10){alert('कृपया 10 अंकों का सही मोबाइल नंबर डालें।');return;}
+  const user={name,phone,time:new Date().toLocaleString('en-IN')};
+  localStorage.setItem('meriGadiUser',JSON.stringify(user));
+  if(SHEET_URL){
+    fetch(SHEET_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(user)}).catch(()=>{});
+  }
+  checkUser();
+}
+
+try{
+  const savedPhoto=localStorage.getItem('meriGadiPhoto');
+  if(savedPhoto){$('appPhoto').src=savedPhoto;}
+}catch(e){}
+
+$('photoInput').addEventListener('change',function(e){
+  const file=e.target.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=function(ev){
+    const img=new Image();
+    img.onload=function(){
+      const canvas=document.createElement('canvas');
+      const maxSize=140;
+      let w=img.width, h=img.height;
+      if(w>h){if(w>maxSize){h*=maxSize/w;w=maxSize}}else{if(h>maxSize){w*=maxSize/h;h=maxSize}}
+      canvas.width=w; canvas.height=h;
+      canvas.getContext('2d').drawImage(img,0,0,w,h);
+      const smallData=canvas.toDataURL('image/jpeg',0.7);
+      $('appPhoto').src=smallData;
+      try{localStorage.setItem('meriGadiPhoto',smallData)}catch(err){alert('फोटो सेव नहीं हो सकी।')}
+    };
+    img.src=ev.target.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+let trips=[];
+try{trips=JSON.parse(localStorage.getItem('meriGadiTrips')||'[]')}catch(e){trips=[]}
+const today=new Date().toISOString().slice(0,10);
+$('date').value=today;$('returnDate').value=today;
+
+function save(){
+  try{
+    localStorage.setItem('meriGadiTrips',JSON.stringify(trips));
+    render();
+    return true;
+  }catch(err){
+    alert('फोन की ब्राउज़र मेमोरी भर गई है! पहले Chrome Settings में जाकर साइट का पुराना डेटा साफ करें।');
+    return false;
+  }
+}
+
+function show(which){
+ $('formView').classList.toggle('hidden',which!=='form');
+ $('historyView').classList.toggle('hidden',which!=='history');
+ $('newTab').classList.toggle('secondary',which!=='form');
+ $('historyTab').classList.toggle('secondary',which!=='history');
+ if(which==='history')render();
+}
+
+function calc(){
+ let a=Number($('kmStart').value),b=Number($('kmEnd').value);
+ let km=$('kmStart').value!==''&&$('kmEnd').value!==''?b-a:0;
+ $('kmResult').textContent=km>=0?km.toLocaleString('en-IN')+' KM':'रीडिंग जाँचें';
+ let d1=$('date').value,d2=$('returnDate').value;
+ if(d1&&d2){let days=Math.round((new Date(d2+'T00:00:00')-new Date(d1+'T00:00:00'))/86400000)+1;
+ $('daysResult').textContent=days>0?'ट्रिप के दिन: '+days+' दिन':'वापसी की तारीख सही चुनें'}
+}
+['kmStart','kmEnd','date','returnDate'].forEach(id=>$(id).addEventListener('input',calc));
+
+function calcRoad(){
+ const received=Number($('roadReceived').value||0), spent=Number($('roadSpent').value||0);
+ const balance=received-spent;
+ $('roadBalance').textContent=(balance<0?'-₹':'₹')+Math.abs(balance).toLocaleString('en-IN');
+ $('roadBalance').style.color=balance<0?'var(--red)':'var(--green)';
+}
+['roadReceived','roadSpent'].forEach(id=>$(id).addEventListener('input',calcRoad));
+
+function saveTripNow(){
+  const from=$('from').value.trim();
+  const to=$('to').value.trim();
+  const back=$('back').value.trim();
+  const date=$('date').value || today;
+  const returnDate=$('returnDate').value || today;
+  const start=Number($('kmStart').value);
+  const end=Number($('kmEnd').value);
+  const diesel=Number($('diesel').value);
+
+  if(!from || !to || !back){alert('कृपया कहाँ से, कहाँ तक और वापस कहाँ आई—तीनों भरें।');return;}
+  if($('kmStart').value==='' || $('kmEnd').value===''){alert('कृपया शुरुआती और अंतिम मीटर रीडिंग भरें।');return;}
+  if(end < start){alert('अंतिम मीटर रीडिंग शुरुआती रीडिंग से कम नहीं हो सकती।');return;}
+  if($('diesel').value==='' || diesel <= 0){alert('कृपया डीजल (लीटर) सही भरें।');return;}
+
+  const days=Math.max(1, Math.round((new Date(returnDate+'T00:00:00')-new Date(date+'T00:00:00'))/86400000)+1);
+  const roadReceived=Number($('roadReceived').value||0);
+  const roadSpent=Number($('roadSpent').value||0);
+
+  trips.unshift({
+    id:Date.now(),from,to,back,date,returnDate,
+    kmStart:start,kmEnd:end,km:end-start,diesel,days,
+    roadReceived,roadSpent,roadBalance:roadReceived-roadSpent
+  });
+
+  if(save()){
+    $('from').value='';$('to').value='';$('back').value='';
+    $('kmStart').value='';$('kmEnd').value='';$('diesel').value='';
+    $('roadReceived').value='0';$('roadSpent').value='0';
+    $('date').value=today;$('returnDate').value=today;
+    calc();calcRoad();
+    show('history');
+    alert('ट्रिप सेव हो गई!');
+  }else{
+    trips.shift();
+  }
+}
+
+function render(){
+ $('tripCount').textContent=trips.length;
+ $('totalKm').textContent=trips.reduce((s,t)=>s+Number(t.km||0),0).toLocaleString('en-IN');
+ const list=$('tripList');
+ if(!trips.length){list.innerHTML='<div class="empty">अभी कोई ट्रिप सेव नहीं है।<br>नई ट्रिप जोड़कर हिसाब शुरू करें।</div>';return}
+ list.innerHTML=trips.map(t=>`<article class="trip">
+ <h3>${esc(t.from)} → ${esc(t.to)} → ${esc(t.back)}</h3>
+ <div class="muted">${esc(t.date)} से ${esc(t.returnDate)} · ${t.days} दिन</div>
+ <div class="triprow"><span>कुल किलोमीटर</span><b>${Number(t.km||0).toLocaleString('en-IN')} KM</b></div>
+ <div class="triprow"><span>डीजल</span><b>${Number(t.diesel||0).toLocaleString('en-IN')} लीटर</b></div>
+ <div class="triprow"><span>रोड खर्चा मिला</span><b>₹${Number(t.roadReceived||0).toLocaleString('en-IN')}</b></div>
+ <div class="triprow"><span>रोड खर्चा खर्च हुआ</span><b>₹${Number(t.roadSpent||0).toLocaleString('en-IN')}</b></div>
+ <div class="triprow"><span>रोड खर्चा बचा</span><b style="color:${Number(t.roadBalance||0)<0?'var(--red)':'var(--green)'}">${Number(t.roadBalance||0)<0?'-':''}₹${Math.abs(Number(t.roadBalance||0)).toLocaleString('en-IN')}</b></div>
+ <div class="triprow"><span>मीटर रीडिंग</span><b>${t.kmStart} – ${t.kmEnd}</b></div>
+ <div class="actions"><button class="danger" type="button" onclick="removeTrip(${t.id})">ट्रिप हटाएँ</button></div>
+ </article>`).join('');
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function removeTrip(id){if(confirm('क्या यह ट्रिप हटानी है?')){trips=trips.filter(t=>t.id!==id);save()}}
+function exportCSV(){
+ if(!trips.length){alert('डाउनलोड करने के लिए अभी कोई ट्रिप नहीं है।');return}
+ const rows=[['कहाँ से','कहाँ तक','वापस कहाँ','जाने की तारीख','वापसी तारीख','दिन','शुरुआती मीटर','अंतिम मीटर','कुल KM','डीजल लीटर'],...trips.map(t=>[t.from,t.to,t.back,t.date,t.returnDate,t.days,t.kmStart,t.kmEnd,t.km,t.diesel])];
+ const csv='\uFEFF'+rows.map(r=>r.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\r\n');
+ const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+ a.href=url;a.download='meri-gadi-trip-hisab.csv';a.click();URL.revokeObjectURL(url);
+}
+checkUser();render();calc();calcRoad();
+</script>
+</body>
+</html>
