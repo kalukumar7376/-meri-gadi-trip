@@ -309,4 +309,20 @@ function exportCSV(){
 checkUser();render();calc();calcRoad();
 </script>
 </body>
-</html>
+</html><script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').then((reg) => {
+      // ऐप खुलने पर नया अपडेट चेक करे
+      reg.update();
+    });
+
+    // नया वर्जन आते ही पेज को अपने आप एक बार रिफ्रेश कर दे
+    let refreshing = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!refreshing) {
+        refreshing = true;
+        window.location.reload();
+      }
+    });
+  }
+</script>
