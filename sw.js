@@ -1,5 +1,5 @@
  // हर बार कोई बड़ा बदलाव करने पर यहाँ v1, v2, v3... नंबर बदलें
-const CACHE_NAME = 'trip-book-v2';
+const CACHE_NAME = 'trip-book-v3';
 
 self.addEventListener('install', (event) => {
   // नया अपडेट तुरंत एक्टिवेट करने के लिए
