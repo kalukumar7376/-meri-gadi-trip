@@ -28,6 +28,7 @@
       --border: #cbd5e1;
       --edit: #d97706;
       --danger: #dc2626;
+      --wa: #16a34a;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
@@ -72,11 +73,11 @@
 
     /* Tabs */
     .tabs {
-      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px;
       padding: 14px 14px 6px;
     }
     .tab-btn {
-      padding: 12px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700;
+      padding: 11px 6px; border: none; border-radius: 12px; font-size: 14px; font-weight: 700;
       cursor: pointer; background: #e2e8f0; color: var(--text); transition: 0.2s;
     }
     .tab-btn.active { background: var(--primary); color: #fff; box-shadow: 0 2px 8px rgba(67,56,202,0.25); }
@@ -119,20 +120,22 @@
     .km-box {
       background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px;
       padding: 10px 14px; margin: 8px 0 14px;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
     }
-    .km-box small { color: #065f46; font-weight: 600; }
-    .km-box div { font-size: 24px; font-weight: 800; color: #047857; }
+    .km-box small { color: #065f46; font-weight: 600; display: block; }
+    .km-box .val { font-size: 22px; font-weight: 800; color: #047857; }
 
     .btn {
       width: 100%; padding: 13px; border: none; border-radius: 12px;
-      font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 6px;
+      font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 6px;
     }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-secondary { background: #e2e8f0; color: var(--text); }
-    .btn-pdf { background: #0f766e; color: #fff; font-size: 14px; padding: 10px; }
+    .btn-pdf { background: #0f766e; color: #fff; font-size: 13px; padding: 8px 12px; }
+    .btn-wa { background: var(--wa); color: #fff; }
     .btn-edit { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
     .btn-del { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
-    .btn-small { padding: 7px 12px; font-size: 13px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; }
+    .btn-small { padding: 7px 11px; font-size: 13px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; }
 
     /* Trip History */
     .filter-bar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
@@ -156,7 +159,14 @@
       display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
       margin: 10px 0; padding: 8px; background: #f8fafc; border-radius: 10px; font-size: 13px;
     }
-    .trip-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+    .trip-actions { display: flex; gap: 7px; flex-wrap: wrap; margin-top: 8px; }
+
+    .setting-box {
+      border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; background: #f8fafc;
+    }
+    .setting-box h3 { margin: 0 0 6px; font-size: 15px; color: var(--primary-dark); }
+    .setting-box p { margin: 0 0 10px; font-size: 13px; color: var(--muted); }
+    .status-msg { font-size: 13px; font-weight: 600; margin-top: 8px; color: #0f766e; }
 
     .hidden { display: none; }
     .empty { text-align: center; color: var(--muted); padding: 24px 10px; font-size: 14px; }
@@ -164,7 +174,7 @@
     /* Print / PDF Styles */
     @media print {
       body { background: #fff; padding: 0; }
-      .header, .tabs, #formSection, .filter-bar, .trip-actions, .no-print { display: none !important; }
+      .header, .tabs, #formSection, #settingsSection, .filter-bar, .trip-actions, .no-print { display: none !important; }
       #historySection { display: block !important; }
       .container { max-width: 100%; padding: 0; }
       .card { box-shadow: none; border: none; padding: 0; }
@@ -185,7 +195,7 @@
       </div>
       <div>
         <h1>मेरी गाड़ी ट्रिप बुक</h1>
-        <p>गाड़ी नंबर, ट्रिप, दिन, किलोमीटर, डीजल और रोड खर्च का हिसाब</p>
+        <p>गाड़ी नंबर, ट्रिप, माइलेज, WhatsApp शेयर और बैकअप</p>
       </div>
     </div>
     <div class="stats">
@@ -203,6 +213,7 @@
   <div class="tabs">
     <button class="tab-btn active" id="tabForm" onclick="switchTab('form')">+ नई ट्रिप</button>
     <button class="tab-btn" id="tabHistory" onclick="switchTab('history')">पुराना हिसाब</button>
+    <button class="tab-btn" id="tabSettings" onclick="switchTab('settings')">⚙️ बैकअप/शीट</button>
   </div>
 
   <div class="container">
@@ -250,7 +261,7 @@
         <div id="liveDays">0 दिन</div>
       </div>
 
-      <h2>किलोमीटर का हिसाब</h2>
+      <h2>किलोमीटर और डीजल का हिसाब</h2>
       <div class="row-2">
         <div class="field">
           <label for="startMeter">शुरुआती मीटर रीडिंग</label>
@@ -264,14 +275,20 @@
       <button type="button" class="clear-chip" onclick="clearReadings()">× सेव रीडिंग हटाएं</button>
 
       <div class="km-box">
-        <small>कुल चले किलोमीटर</small>
-        <div id="liveKm">0 KM</div>
+        <div>
+          <small>कुल चले किलोमीटर</small>
+          <div class="val" id="liveKm">0 KM</div>
+        </div>
+        <div style="text-align:right;">
+          <small>डीजल एवरेज (माइलेज)</small>
+          <div class="val" id="liveMileage">0 km/L</div>
+        </div>
       </div>
 
       <div class="row-2">
         <div class="field">
           <label for="diesel">कुल डीजल (लीटर)</label>
-          <input type="number" id="diesel" placeholder="जैसे: 100" step="0.01" />
+          <input type="number" id="diesel" placeholder="जैसे: 100" step="0.01" oninput="calcKm()" />
         </div>
         <div class="field">
           <label for="dieselCost">डीजल खर्च (₹)</label>
@@ -307,7 +324,7 @@
         <p style="margin:4px 0 0;font-size:13px;" id="printDate"></p>
       </div>
 
-      <h2 class="no-print">पुराना हिसाब (एडिट / PDF / डिलीट)</h2>
+      <h2 class="no-print">पुराना हिसाब (WhatsApp / एडिट / PDF / डिलीट)</h2>
       <div class="filter-bar no-print">
         <input type="text" id="searchInput" placeholder="गाड़ी नंबर या शहर से खोजें..." oninput="renderTrips()" />
         <button type="button" class="btn-small btn-pdf" onclick="printAllPdf()">📄 पूरी शीट PDF</button>
@@ -316,12 +333,39 @@
 
       <div id="tripsList"></div>
     </div>
+
+    <!-- Settings / Backup / Google Sheet Section -->
+    <div id="settingsSection" class="card hidden">
+      <h2>⚙️ बैकअप, रिस्टोर और Google Sheet</h2>
+
+      <div class="setting-box">
+        <h3>💾 बैकअप और रिस्टोर (JSON फाइल)</h3>
+        <p>फोन बदलने या डेटा सेफ रखने के लिए अपनी सारी ट्रिप एक फाइल में सेव करें और जरूरत पड़ने पर वापस लाएं।</p>
+        <button type="button" class="btn btn-primary" onclick="downloadBackup()">⬇️ बैकअप डाउनलोड करें (.json)</button>
+        <button type="button" class="btn btn-secondary" onclick="document.getElementById('restoreInput').click()">⬆️ बैकअप रिस्टोर करें (.json)</button>
+        <input type="file" id="restoreInput" accept=".json,application/json" class="hidden" onchange="restoreBackup(event)" />
+        <div id="backupStatus" class="status-msg"></div>
+      </div>
+
+      <div class="setting-box">
+        <h3>📊 Google Sheet ऑटो-सिंक</h3>
+        <p>यहाँ अपना Google Apps Script Web App URL सेव करें। इसके बाद हर नई या अपडेटेड ट्रिप अपने आप आपकी Google Sheet में भी भेजी जाएगी।</p>
+        <div class="field">
+          <label for="sheetUrlInput">Google Apps Script Web App URL</label>
+          <input type="url" id="sheetUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+        </div>
+        <button type="button" class="btn btn-primary" onclick="saveSheetUrl()">💾 लिंक सेव करें</button>
+        <button type="button" class="btn btn-secondary" onclick="syncAllToSheet()">☁️ अभी सारा पुराना हिसाब Google Sheet पर भेजें</button>
+        <div id="sheetStatus" class="status-msg"></div>
+      </div>
+    </div>
   </div>
 
   <script>
     const STORAGE_KEY = "meri_gadi_trips_v2";
     const DELETED_KEY = "meri_gadi_deleted_ids";
     const LOGO_KEY = "meri_gadi_custom_logo";
+    const SHEET_URL_KEY = "meri_gadi_sheet_url";
     let editingId = null;
 
     function getDeletedIds() {
@@ -329,7 +373,6 @@
       catch { return []; }
     }
 
-    // 1. Auto-recover any old trips saved under previous localStorage keys (ignoring deleted IDs)
     function recoverOldTrips() {
       let current = [];
       try { current = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch {}
@@ -377,15 +420,11 @@
       }
     }
 
-    // 2. Custom Truck Photo / Logo via Camera button
     function loadLogo() {
       const saved = localStorage.getItem(LOGO_KEY);
       const box = document.getElementById("logoDisplay");
-      if (saved) {
-        box.innerHTML = `<img src="${saved}" alt="गाड़ी फोटो" />`;
-      } else {
-        box.textContent = "🚛";
-      }
+      if (saved) box.innerHTML = `<img src="${saved}" alt="गाड़ी फोटो" />`;
+      else box.textContent = "🚛";
     }
 
     function uploadLogo(event) {
@@ -396,17 +435,12 @@
         const img = new Image();
         img.onload = function() {
           const canvas = document.createElement("canvas");
-          const size = 200;
-          canvas.width = size; canvas.height = size;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, size, size);
-          const dataUrl = canvas.toDataURL("image/jpeg", 0.8);
+          canvas.width = 200; canvas.height = 200;
+          canvas.getContext("2d").drawImage(img, 0, 0, 200, 200);
           try {
-            localStorage.setItem(LOGO_KEY, dataUrl);
+            localStorage.setItem(LOGO_KEY, canvas.toDataURL("image/jpeg", 0.8));
             loadLogo();
-          } catch {
-            alert("फोटो बहुत बड़ी है, कृपया छोटी फोटो चुनें।");
-          }
+          } catch { alert("फोटो बहुत बड़ी है, कृपया छोटी फोटो चुनें।"); }
         };
         img.src = e.target.result;
       };
@@ -430,17 +464,13 @@
 
     function getTripDays(start, end) {
       if (!start || !end) return 0;
-      const d1 = new Date(start);
-      const d2 = new Date(end);
+      const d1 = new Date(start), d2 = new Date(end);
       if (isNaN(d1) || isNaN(d2) || d2 < d1) return 0;
-      const diff = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
-      return diff + 1;
+      return Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1;
     }
 
     function calcDays() {
-      const s = document.getElementById("startDate").value;
-      const e = document.getElementById("endDate").value;
-      const days = getTripDays(s, e);
+      const days = getTripDays(document.getElementById("startDate").value, document.getElementById("endDate").value);
       document.getElementById("liveDays").textContent = days > 0 ? `${days} दिन` : "0 दिन";
       return days;
     }
@@ -449,7 +479,10 @@
       const s = parseFloat(document.getElementById("startMeter").value) || 0;
       const e = parseFloat(document.getElementById("endMeter").value) || 0;
       const diff = e > s ? e - s : 0;
+      const diesel = parseFloat(document.getElementById("diesel").value) || 0;
+      const mileage = (diff > 0 && diesel > 0) ? (diff / diesel).toFixed(2) : "0";
       document.getElementById("liveKm").textContent = `${diff} KM`;
+      document.getElementById("liveMileage").textContent = `${mileage} km/L`;
       return diff;
     }
 
@@ -462,16 +495,14 @@
     }
 
     function loadDraftPrefs() {
-      const v = localStorage.getItem("saved_vehicle_no");
-      const sd = localStorage.getItem("saved_start_date");
-      const ed = localStorage.getItem("saved_end_date");
-      const sm = localStorage.getItem("saved_start_meter");
-      const em = localStorage.getItem("saved_end_meter");
-      if (v) document.getElementById("vehicleNo").value = v;
-      if (sd) document.getElementById("startDate").value = sd;
-      if (ed) document.getElementById("endDate").value = ed;
-      if (sm) document.getElementById("startMeter").value = sm;
-      if (em) document.getElementById("endMeter").value = em;
+      ["vehicleNo","startDate","endDate","startMeter","endMeter"].forEach(id => {
+        const keyMap = {
+          vehicleNo: "saved_vehicle_no", startDate: "saved_start_date",
+          endDate: "saved_end_date", startMeter: "saved_start_meter", endMeter: "saved_end_meter"
+        };
+        const val = localStorage.getItem(keyMap[id]);
+        if (val) document.getElementById(id).value = val;
+      });
       calcDays();
       calcKm();
     }
@@ -480,37 +511,131 @@
       document.getElementById(id).addEventListener("change", saveDraftPrefs);
     });
 
-    function clearVehicle() {
-      document.getElementById("vehicleNo").value = "";
-      localStorage.removeItem("saved_vehicle_no");
-    }
+    function clearVehicle() { document.getElementById("vehicleNo").value = ""; localStorage.removeItem("saved_vehicle_no"); }
     function clearDates() {
-      document.getElementById("startDate").value = "";
-      document.getElementById("endDate").value = "";
-      localStorage.removeItem("saved_start_date");
-      localStorage.removeItem("saved_end_date");
-      calcDays();
+      document.getElementById("startDate").value = ""; document.getElementById("endDate").value = "";
+      localStorage.removeItem("saved_start_date"); localStorage.removeItem("saved_end_date"); calcDays();
     }
     function clearReadings() {
-      document.getElementById("startMeter").value = "";
-      document.getElementById("endMeter").value = "";
-      localStorage.removeItem("saved_start_meter");
-      localStorage.removeItem("saved_end_meter");
-      calcKm();
+      document.getElementById("startMeter").value = ""; document.getElementById("endMeter").value = "";
+      localStorage.removeItem("saved_start_meter"); localStorage.removeItem("saved_end_meter"); calcKm();
     }
 
     function updateVehicleDatalist() {
-      const trips = getTrips();
-      const vehicles = [...new Set(trips.map(t => t.vehicleNo).filter(Boolean))];
-      const dl = document.getElementById("savedVehicles");
-      dl.innerHTML = vehicles.map(v => `<option value="${v}">`).join("");
+      const vehicles = [...new Set(getTrips().map(t => t.vehicleNo).filter(Boolean))];
+      document.getElementById("savedVehicles").innerHTML = vehicles.map(v => `<option value="${v}">`).join("");
     }
 
     function updateStats() {
       const trips = getTrips();
       document.getElementById("totalTrips").textContent = trips.length;
-      const totalKm = trips.reduce((sum, t) => sum + (Number(t.totalKm) || 0), 0);
-      document.getElementById("totalKm").textContent = totalKm;
+      document.getElementById("totalKm").textContent = trips.reduce((sum, t) => sum + (Number(t.totalKm) || 0), 0);
+    }
+
+    // Google Sheet Sync
+    function saveSheetUrl() {
+      const url = document.getElementById("sheetUrlInput").value.trim();
+      localStorage.setItem(SHEET_URL_KEY, url);
+      document.getElementById("sheetStatus").textContent = url ? "✅ Google Sheet लिंक सेव हो गया।" : "लिंक हटा दिया गया।";
+    }
+
+    function sendTripToSheet(trip) {
+      const url = (localStorage.getItem(SHEET_URL_KEY) || "").trim();
+      if (!url) return;
+      const dCount = trip.tripDays || getTripDays(trip.startDate, trip.endDate);
+      const mileage = (trip.totalKm > 0 && trip.diesel > 0) ? (trip.totalKm / trip.diesel).toFixed(2) : "0";
+      fetch(url, {
+        method: "POST",
+        mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          event: "Trip Saved",
+          name: trip.vehicleNo,
+          mobile: `${trip.fromPlace} -> ${trip.toPlace} (${trip.totalKm} KM, ${dCount} din, Avg ${mileage} km/L, Diesel ${trip.diesel}L, Kharch ₹${trip.roadSpent}/₹${trip.roadGiven})`,
+          trip
+        })
+      }).catch(() => {});
+    }
+
+    function syncAllToSheet() {
+      const url = (localStorage.getItem(SHEET_URL_KEY) || "").trim();
+      if (!url) { alert("पहले ऊपर अपना Google Apps Script Web App URL सेव करें।"); return; }
+      const trips = getTrips();
+      if (!trips.length) { alert("भेजने के लिए कोई ट्रिप नहीं है।"); return; }
+      trips.forEach(t => sendTripToSheet(t));
+      document.getElementById("sheetStatus").textContent = `✅ ${trips.length} ट्रिप Google Sheet पर भेजी गईं।`;
+    }
+
+    // Backup & Restore
+    function downloadBackup() {
+      const backupData = {
+        app: "meri-gadi-trip-book",
+        exportedAt: new Date().toISOString(),
+        trips: getTrips(),
+        deletedIds: getDeletedIds(),
+        sheetUrl: localStorage.getItem(SHEET_URL_KEY) || ""
+      };
+      const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      const dt = new Date().toISOString().slice(0,10);
+      a.download = `meri-gadi-backup-${dt}.json`;
+      a.click();
+      document.getElementById("backupStatus").textContent = `✅ बैकअप डाउनलोड हो गया (${backupData.trips.length} ट्रिप)।`;
+    }
+
+    function restoreBackup(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const data = JSON.parse(e.target.result);
+          const importedTrips = Array.isArray(data) ? data : (data.trips || []);
+          if (!Array.isArray(importedTrips) || !importedTrips.length) {
+            alert("इस फाइल में कोई ट्रिप डेटा नहीं मिला।"); return;
+          }
+          const current = getTrips();
+          const map = new Map();
+          current.forEach(t => map.set(String(t.id), t));
+          importedTrips.forEach(t => map.set(String(t.id || (Date.now() + Math.random())), t));
+          const merged = Array.from(map.values());
+          setTrips(merged);
+          if (data.sheetUrl && !localStorage.getItem(SHEET_URL_KEY)) {
+            localStorage.setItem(SHEET_URL_KEY, data.sheetUrl);
+            document.getElementById("sheetUrlInput").value = data.sheetUrl;
+          }
+          updateStats();
+          updateVehicleDatalist();
+          renderTrips();
+          document.getElementById("backupStatus").textContent = `✅ रिस्टोर पूरा! अब कुल ${merged.length} ट्रिप मौजूद हैं।`;
+        } catch {
+          alert("गलत बैकअप फाइल! कृपया सही .json बैकअप फाइल चुनें।");
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // WhatsApp Share
+    function shareWhatsApp(id) {
+      const t = getTrips().find(x => String(x.id) === String(id));
+      if (!t) return;
+      const dCount = t.tripDays || getTripDays(t.startDate, t.endDate);
+      const mileage = (t.totalKm > 0 && t.diesel > 0) ? (t.totalKm / t.diesel).toFixed(2) : "0";
+      const balance = (Number(t.roadGiven) - Number(t.roadSpent)).toFixed(2);
+      const msg = [
+        `🚛 *मेरी गाड़ी ट्रिप बुक रिपोर्ट*`,
+        `गाड़ी नंबर: *${t.vehicleNo}*`,
+        `रूट: ${t.fromPlace} → ${t.toPlace}${t.returnPlace ? " → " + t.returnPlace : ""}`,
+        `तारीख: ${formatDate(t.startDate)} से ${formatDate(t.endDate)} (${dCount > 0 ? dCount + " दिन" : "-"})`,
+        `मीटर: ${t.startMeter} - ${t.endMeter}`,
+        `कुल KM: *${t.totalKm} KM*`,
+        `डीजल: ${t.diesel} L (₹${t.dieselCost || 0}) | एवरेज: *${mileage} km/L*`,
+        `रोड खर्च: मिला ₹${t.roadGiven} | हुआ ₹${t.roadSpent}`,
+        `बचत/बैलेंस: *₹${balance}*`,
+        t.notes ? `नोट्स: ${t.notes}` : ""
+      ].filter(Boolean).join("\n");
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
     }
 
     function saveTrip() {
@@ -531,22 +656,17 @@
       const notes = document.getElementById("notes").value.trim();
 
       if (!fromPlace || !toPlace) {
-        alert("कृपया कम से कम 'गाड़ी कहाँ से चली' और 'कहाँ तक गई' भरें।");
-        return;
+        alert("कृपया कम से कम 'गाड़ी कहाँ से चली' और 'कहाँ तक गई' भरें।"); return;
       }
 
       const trips = getTrips();
       const tripData = {
         id: String(editingId || Date.now()),
         vehicleNo: vehicleNo || "बिना नंबर",
-        fromPlace, toPlace, returnPlace,
-        startDate, endDate, tripDays,
-        startMeter, endMeter, totalKm,
-        diesel, dieselCost,
-        roadGiven, roadSpent,
-        balance: roadGiven - roadSpent,
-        notes,
-        updatedAt: new Date().toLocaleString("en-IN")
+        fromPlace, toPlace, returnPlace, startDate, endDate, tripDays,
+        startMeter, endMeter, totalKm, diesel, dieselCost,
+        roadGiven, roadSpent, balance: roadGiven - roadSpent,
+        notes, updatedAt: new Date().toLocaleString("en-IN")
       };
 
       if (editingId) {
@@ -562,18 +682,14 @@
       }
 
       setTrips(trips);
+      sendTripToSheet(tripData);
       updateStats();
       updateVehicleDatalist();
 
-      document.getElementById("fromPlace").value = "";
-      document.getElementById("toPlace").value = "";
-      document.getElementById("returnPlace").value = "";
-      document.getElementById("diesel").value = "";
-      document.getElementById("dieselCost").value = "";
-      document.getElementById("roadGiven").value = "";
-      document.getElementById("roadSpent").value = "";
-      document.getElementById("notes").value = "";
-
+      ["fromPlace","toPlace","returnPlace","diesel","dieselCost","roadGiven","roadSpent","notes"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
+      calcKm();
       renderTrips();
       switchTab("history");
     }
@@ -581,7 +697,6 @@
     function editTrip(id) {
       const trip = getTrips().find(t => String(t.id) === String(id));
       if (!trip) return;
-
       editingId = String(id);
       document.getElementById("vehicleNo").value = trip.vehicleNo === "बिना नंबर" ? "" : trip.vehicleNo;
       document.getElementById("fromPlace").value = trip.fromPlace || "";
@@ -589,21 +704,19 @@
       document.getElementById("returnPlace").value = trip.returnPlace || "";
       document.getElementById("startDate").value = trip.startDate || "";
       document.getElementById("endDate").value = trip.endDate || "";
-      calcDays();
       document.getElementById("startMeter").value = trip.startMeter || "";
       document.getElementById("endMeter").value = trip.endMeter || "";
-      calcKm();
       document.getElementById("diesel").value = trip.diesel || "";
       document.getElementById("dieselCost").value = trip.dieselCost || "";
       document.getElementById("roadGiven").value = trip.roadGiven || "";
       document.getElementById("roadSpent").value = trip.roadSpent || "";
       document.getElementById("notes").value = trip.notes || "";
+      calcDays(); calcKm();
 
       document.getElementById("editBanner").style.display = "block";
       document.getElementById("formHeading").textContent = "पुरानी ट्रिप एडिट करें";
       document.getElementById("saveBtn").textContent = "✅ बदलाव अपडेट करें";
       document.getElementById("cancelEditBtn").classList.remove("hidden");
-
       switchTab("form");
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -611,16 +724,12 @@
     function deleteTrip(id) {
       if (!confirm("क्या आप वाकई इस ट्रिप को डिलीट करना चाहते हैं?")) return;
       const targetId = String(id);
-
-      // Deleted ID ko permanently save karo taaki recoverOldTrips() ise wapas na la sake
       const deleted = getDeletedIds();
       if (!deleted.includes(targetId)) {
         deleted.push(targetId);
         localStorage.setItem(DELETED_KEY, JSON.stringify(deleted));
       }
-
-      const trips = getTrips().filter(t => String(t.id) !== targetId);
-      setTrips(trips);
+      setTrips(getTrips().filter(t => String(t.id) !== targetId));
       updateStats();
       updateVehicleDatalist();
       renderTrips();
@@ -634,37 +743,30 @@
     }
 
     function cancelEdit() {
-      editingId = null;
-      resetEditUI();
-      loadDraftPrefs();
-      document.getElementById("fromPlace").value = "";
-      document.getElementById("toPlace").value = "";
-      document.getElementById("returnPlace").value = "";
-      document.getElementById("diesel").value = "";
-      document.getElementById("dieselCost").value = "";
-      document.getElementById("roadGiven").value = "";
-      document.getElementById("roadSpent").value = "";
-      document.getElementById("notes").value = "";
+      editingId = null; resetEditUI(); loadDraftPrefs();
+      ["fromPlace","toPlace","returnPlace","diesel","dieselCost","roadGiven","roadSpent","notes"].forEach(id => {
+        document.getElementById(id).value = "";
+      });
     }
 
     function renderTrips() {
       const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
-      const trips = getTrips().filter(t => {
-        if (!q) return true;
-        return (t.vehicleNo || "").toLowerCase().includes(q)
-          || (t.fromPlace || "").toLowerCase().includes(q)
-          || (t.toPlace || "").toLowerCase().includes(q)
-          || (t.returnPlace || "").toLowerCase().includes(q);
-      });
+      const trips = getTrips().filter(t => !q
+        || (t.vehicleNo || "").toLowerCase().includes(q)
+        || (t.fromPlace || "").toLowerCase().includes(q)
+        || (t.toPlace || "").toLowerCase().includes(q)
+        || (t.returnPlace || "").toLowerCase().includes(q)
+      );
 
       const list = document.getElementById("tripsList");
-      if (trips.length === 0) {
+      if (!trips.length) {
         list.innerHTML = `<div class="empty">अभी कोई ट्रिप सेव नहीं है।</div>`;
         return;
       }
 
       list.innerHTML = trips.map(t => {
         const dCount = t.tripDays || getTripDays(t.startDate, t.endDate);
+        const mileage = (t.totalKm > 0 && t.diesel > 0) ? (t.totalKm / t.diesel).toFixed(2) : "0";
         return `
         <div class="trip-item">
           <div class="trip-head">
@@ -676,16 +778,17 @@
           <div class="trip-grid">
             <div><strong>मीटर:</strong> ${t.startMeter} - ${t.endMeter}</div>
             <div><strong>कुल KM:</strong> ${t.totalKm} KM</div>
-            <div><strong>कुल दिन:</strong> ${dCount > 0 ? dCount + " दिन" : "-"}</div>
             <div><strong>डीजल:</strong> ${t.diesel} L (₹${t.dieselCost || 0})</div>
+            <div><strong>एवरेज:</strong> ${mileage} km/L</div>
             <div><strong>रोड खर्च:</strong> मिला ₹${t.roadGiven} | हुआ ₹${t.roadSpent}</div>
             <div><strong>बचत/बैलेंस:</strong> ₹${(t.roadGiven - t.roadSpent).toFixed(2)}</div>
           </div>
           ${t.notes ? `<div class="trip-meta"><strong>नोट्स:</strong> ${t.notes}</div>` : ""}
           <div class="trip-actions no-print">
-            <button type="button" class="btn-small btn-edit" onclick="editTrip('${String(t.id)}')">✏️ एडिट करें</button>
+            <button type="button" class="btn-small btn-wa" onclick="shareWhatsApp('${String(t.id)}')">📲 WhatsApp</button>
+            <button type="button" class="btn-small btn-edit" onclick="editTrip('${String(t.id)}')">✏️ एडिट</button>
             <button type="button" class="btn-small btn-pdf" onclick="printSingleTrip('${String(t.id)}')">📄 PDF</button>
-            <button type="button" class="btn-small btn-del" onclick="deleteTrip('${String(t.id)}')">🗑️ डिलीट करें</button>
+            <button type="button" class="btn-small btn-del" onclick="deleteTrip('${String(t.id)}')">🗑️ डिलीट</button>
           </div>
         </div>
       `;
@@ -701,6 +804,7 @@
       const t = getTrips().find(x => String(x.id) === String(id));
       if (!t) return;
       const dCount = t.tripDays || getTripDays(t.startDate, t.endDate);
+      const mileage = (t.totalKm > 0 && t.diesel > 0) ? (t.totalKm / t.diesel).toFixed(2) : "0";
       const w = window.open("", "_blank");
       w.document.write(`
         <html lang="hi">
@@ -726,7 +830,7 @@
             <tr><th>ट्रिप में कुल दिन</th><td><strong>${dCount > 0 ? dCount + " दिन" : "-"}</strong></td></tr>
             <tr><th>मीटर रीडिंग</th><td>${t.startMeter} से ${t.endMeter}</td></tr>
             <tr><th>कुल चले किलोमीटर</th><td><strong>${t.totalKm} KM</strong></td></tr>
-            <tr><th>डीजल</th><td>${t.diesel} लीटर (खर्च: ₹${t.dieselCost || 0})</td></tr>
+            <tr><th>डीजल / एवरेज</th><td>${t.diesel} L (₹${t.dieselCost || 0}) | <strong>${mileage} km/L</strong></td></tr>
             <tr><th>रोड खर्च मिला</th><td>₹${t.roadGiven}</td></tr>
             <tr><th>रोड खर्च हुआ</th><td>₹${t.roadSpent}</td></tr>
             <tr><th>बचत / बैलेंस</th><td><strong>₹${(t.roadGiven - t.roadSpent).toFixed(2)}</strong></td></tr>
@@ -742,33 +846,36 @@
     function exportCsv() {
       const trips = getTrips();
       if (!trips.length) { alert("डाउनलोड के लिए कोई ट्रिप नहीं है।"); return; }
-      const headers = ["गाड़ी नंबर","कहाँ से","कहाँ तक","वापसी","जाने की तारीख","वापसी की तारीख","कुल दिन","शुरुआती मीटर","अंतिम मीटर","कुल KM","डीजल (L)","डीजल खर्च","रोड खर्च मिला","रोड खर्च हुआ","बैलेंस","नोट्स"];
+      const headers = ["गाड़ी नंबर","कहाँ से","कहाँ तक","वापसी","जाने की तारीख","वापसी की तारीख","कुल दिन","शुरुआती मीटर","अंतिम मीटर","कुल KM","डीजल (L)","एवरेज (km/L)","डीजल खर्च","रोड खर्च मिला","रोड खर्च हुआ","बैलेंस","नोट्स"];
       const rows = trips.map(t => {
         const dCount = t.tripDays || getTripDays(t.startDate, t.endDate);
+        const mileage = (t.totalKm > 0 && t.diesel > 0) ? (t.totalKm / t.diesel).toFixed(2) : "0";
         return [
           t.vehicleNo, t.fromPlace, t.toPlace, t.returnPlace,
           formatDate(t.startDate), formatDate(t.endDate), dCount > 0 ? dCount : "-",
-          t.startMeter, t.endMeter, t.totalKm,
-          t.diesel, t.dieselCost || 0, t.roadGiven, t.roadSpent,
-          (t.roadGiven - t.roadSpent).toFixed(2),
+          t.startMeter, t.endMeter, t.totalKm, t.diesel, mileage, t.dieselCost || 0,
+          t.roadGiven, t.roadSpent, (t.roadGiven - t.roadSpent).toFixed(2),
           (t.notes || "").replace(/,/g, " ")
         ];
       });
       const csv = "\uFEFF" + [headers, ...rows].map(r => r.join(",")).join("\n");
-      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
       const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
       a.download = "meri-gadi-trip-sheet.csv";
       a.click();
     }
 
     function switchTab(tab) {
-      const isForm = tab === "form";
-      document.getElementById("formSection").classList.toggle("hidden", !isForm);
-      document.getElementById("historySection").classList.toggle("hidden", isForm);
-      document.getElementById("tabForm").classList.toggle("active", isForm);
-      document.getElementById("tabHistory").classList.toggle("active", !isForm);
-      if (!isForm) renderTrips();
+      document.getElementById("formSection").classList.toggle("hidden", tab !== "form");
+      document.getElementById("historySection").classList.toggle("hidden", tab !== "history");
+      document.getElementById("settingsSection").classList.toggle("hidden", tab !== "settings");
+      document.getElementById("tabForm").classList.toggle("active", tab === "form");
+      document.getElementById("tabHistory").classList.toggle("active", tab === "history");
+      document.getElementById("tabSettings").classList.toggle("active", tab === "settings");
+      if (tab === "history") renderTrips();
+      if (tab === "settings") {
+        document.getElementById("sheetUrlInput").value = localStorage.getItem(SHEET_URL_KEY) || "";
+      }
     }
 
     if ("serviceWorker" in navigator) {
