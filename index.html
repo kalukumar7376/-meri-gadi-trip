@@ -320,25 +320,32 @@
 
   <script>
     const STORAGE_KEY = "meri_gadi_trips_v2";
+    const DELETED_KEY = "meri_gadi_deleted_ids";
     const LOGO_KEY = "meri_gadi_custom_logo";
     let editingId = null;
 
-    // 1. Auto-recover any old trips saved under previous localStorage keys
+    function getDeletedIds() {
+      try { return JSON.parse(localStorage.getItem(DELETED_KEY)) || []; }
+      catch { return []; }
+    }
+
+    // 1. Auto-recover any old trips saved under previous localStorage keys (ignoring deleted IDs)
     function recoverOldTrips() {
       let current = [];
       try { current = JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch {}
+      const deleted = getDeletedIds();
       const seenIds = new Set(current.map(t => String(t.id || (t.fromPlace + "_" + t.toPlace + "_" + t.startDate))));
       let merged = false;
 
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (!key || key === STORAGE_KEY) continue;
+        if (!key || key === STORAGE_KEY || key === DELETED_KEY) continue;
         try {
           const val = JSON.parse(localStorage.getItem(key));
           if (Array.isArray(val) && val.length > 0 && typeof val[0] === "object" && (val[0].fromPlace || val[0].from || val[0].toPlace || val[0].to)) {
             val.forEach(item => {
               const norm = {
-                id: item.id || (Date.now() + Math.random()).toString(),
+                id: String(item.id || (Date.now() + Math.random())),
                 vehicleNo: item.vehicleNo || item.vehicle || "बिना नंबर",
                 fromPlace: item.fromPlace || item.from || "",
                 toPlace: item.toPlace || item.to || "",
@@ -356,7 +363,7 @@
                 updatedAt: item.updatedAt || "पुरानी ट्रिप"
               };
               const sig = String(norm.id || (norm.fromPlace + "_" + norm.toPlace + "_" + norm.startDate));
-              if (!seenIds.has(sig)) {
+              if (!seenIds.has(sig) && !deleted.includes(sig)) {
                 seenIds.add(sig);
                 current.push(norm);
                 merged = true;
@@ -530,7 +537,7 @@
 
       const trips = getTrips();
       const tripData = {
-        id: editingId || Date.now().toString(),
+        id: String(editingId || Date.now()),
         vehicleNo: vehicleNo || "बिना नंबर",
         fromPlace, toPlace, returnPlace,
         startDate, endDate, tripDays,
@@ -543,7 +550,7 @@
       };
 
       if (editingId) {
-        const idx = trips.findIndex(t => t.id === editingId);
+        const idx = trips.findIndex(t => String(t.id) === String(editingId));
         if (idx !== -1) trips[idx] = tripData;
         alert("ट्रिप अपडेट हो गई!");
         editingId = null;
@@ -572,10 +579,10 @@
     }
 
     function editTrip(id) {
-      const trip = getTrips().find(t => t.id === id);
+      const trip = getTrips().find(t => String(t.id) === String(id));
       if (!trip) return;
 
-      editingId = id;
+      editingId = String(id);
       document.getElementById("vehicleNo").value = trip.vehicleNo === "बिना नंबर" ? "" : trip.vehicleNo;
       document.getElementById("fromPlace").value = trip.fromPlace || "";
       document.getElementById("toPlace").value = trip.toPlace || "";
@@ -603,7 +610,16 @@
 
     function deleteTrip(id) {
       if (!confirm("क्या आप वाकई इस ट्रिप को डिलीट करना चाहते हैं?")) return;
-      const trips = getTrips().filter(t => t.id !== id);
+      const targetId = String(id);
+
+      // Deleted ID ko permanently save karo taaki recoverOldTrips() ise wapas na la sake
+      const deleted = getDeletedIds();
+      if (!deleted.includes(targetId)) {
+        deleted.push(targetId);
+        localStorage.setItem(DELETED_KEY, JSON.stringify(deleted));
+      }
+
+      const trips = getTrips().filter(t => String(t.id) !== targetId);
       setTrips(trips);
       updateStats();
       updateVehicleDatalist();
@@ -667,9 +683,9 @@
           </div>
           ${t.notes ? `<div class="trip-meta"><strong>नोट्स:</strong> ${t.notes}</div>` : ""}
           <div class="trip-actions no-print">
-            <button type="button" class="btn-small btn-edit" onclick="editTrip('${t.id}')">✏️ एडिट करें</button>
-            <button type="button" class="btn-small btn-pdf" onclick="printSingleTrip('${t.id}')">📄 PDF</button>
-            <button type="button" class="btn-small btn-del" onclick="deleteTrip('${t.id}')">🗑️ डिलीट करें</button>
+            <button type="button" class="btn-small btn-edit" onclick="editTrip('${String(t.id)}')">✏️ एडिट करें</button>
+            <button type="button" class="btn-small btn-pdf" onclick="printSingleTrip('${String(t.id)}')">📄 PDF</button>
+            <button type="button" class="btn-small btn-del" onclick="deleteTrip('${String(t.id)}')">🗑️ डिलीट करें</button>
           </div>
         </div>
       `;
@@ -682,7 +698,7 @@
     }
 
     function printSingleTrip(id) {
-      const t = getTrips().find(x => x.id === id);
+      const t = getTrips().find(x => String(x.id) === String(id));
       if (!t) return;
       const dCount = t.tripDays || getTripDays(t.startDate, t.endDate);
       const w = window.open("", "_blank");
@@ -767,13 +783,4 @@
     renderTrips();
   </script>
 </body>
-</html>    function deleteTrip(id) {
-      if (!confirm("क्या आप वाकई इस ट्रिप को डिलीट करना चाहते हैं?")) return;
-      const targetId = String(id);
-      const trips = getTrips().filter(t => String(t.id) !== targetId);
-      setTrips(trips);
-      updateStats();
-      updateVehicleDatalist();
-      renderTrips();
-    }
-
+</html>
