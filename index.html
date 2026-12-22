@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>मेरी गाड़ी ट्रिप बुक</title>
+
+  <!-- Google tag (gtag.js) -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-M4HRY36FLB"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-M4HRY36FLB');
+  </script>
+
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0b4f6c" />
+  <style>
+    :root {
+      --primary: #0b4f6c;
+      --primary-dark: #07364a;
+      --accent: #0f766e;
+      --bg: #eef4f7;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+      --danger: #dc2626;
+      --edit: #d97706;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 40px; }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #fff;
+      padding: 16px;
+      border-bottom-left-radius: 20px;
+      border-bottom-right-radius: 20px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+    .header-top { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+    .app-icon {
+      width: 52px; height: 52px; border-radius: 12px; background: #fff;
+      display: flex; align-items: center; justify-content: center; font-size: 26px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .header h1 { margin: 0; font-size: 20px; }
+    .header p { margin: 3px 0 0; font-size: 12px; opacity: 0.9; }
+
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-box {
+      background: rgba(255,255,255,0.14); border-radius: 12px; padding: 10px 12px;
+    }
+    .stat-val { font-size: 22px; font-weight: 700; }
+    .stat-label { font-size: 12px; opacity: 0.9; }
+
+    /* Tabs */
+    .tabs {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+      padding: 14px 14px 6px;
+    }
+    .tab-btn {
+      padding: 12px; border: none; border-radius: 12px; font-size: 15px; font-weight: 700;
+      cursor: pointer; background: #dce6ec; color: var(--text); transition: 0.2s;
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; }
+
+    /* Container & Cards */
+    .container { padding: 8px 14px; max-width: 680px; margin: auto; }
+    .card {
+      background: var(--card); border-radius: 16px; padding: 16px;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.06); margin-bottom: 14px;
+    }
+    .card h2 { margin: 0 0 12px; font-size: 17px; color: var(--primary-dark); }
+    .edit-banner {
+      display: none; background: #fef3c7; border: 1px solid #f59e0b; color: #92400e;
+      padding: 10px 12px; border-radius: 10px; margin-bottom: 12px; font-size: 14px; font-weight: 600;
+    }
+
+    /* Form */
+    .field { margin-bottom: 12px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 5px; color: #334155; }
+    input, textarea, select {
+      width: 100%; padding: 11px 12px; border: 1px solid var(--border);
+      border-radius: 10px; font-size: 15px; background: #fff; color: var(--text);
+    }
+    input:focus, textarea:focus { outline: none; border-color: var(--primary); }
+    .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    .clear-chip {
+      display: inline-block; margin-top: 6px; padding: 4px 10px; font-size: 12px;
+      background: #e2e8f0; color: #334155; border: none; border-radius: 999px; cursor: pointer;
+    }
+
+    .km-box {
+      background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px;
+      padding: 10px 14px; margin: 8px 0 14px;
+    }
+    .km-box small { color: #065f46; font-weight: 600; }
+    .km-box div { font-size: 24px; font-weight: 800; color: #047857; }
+
+    .btn {
+      width: 100%; padding: 13px; border: none; border-radius: 12px;
+      font-size: 16px; font-weight: 700; cursor: pointer; margin-top: 6px;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-secondary { background: #e2e8f0; color: var(--text); }
+    .btn-pdf { background: #0f766e; color: #fff; font-size: 14px; padding: 10px; }
+    .btn-edit { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .btn-del { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .btn-small { padding: 7px 12px; font-size: 13px; border-radius: 8px; border: none; font-weight: 600; cursor: pointer; }
+
+    /* Trip History */
+    .filter-bar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .filter-bar input { flex: 1; min-width: 160px; }
+    .trip-item {
+      border: 1px solid var(--border); border-radius: 14px; padding: 14px;
+      margin-bottom: 12px; background: #fff;
+    }
+    .trip-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+    .vehicle-badge {
+      background: #e0f2fe; color: #0369a1; font-weight: 700; font-size: 13px;
+      padding: 4px 10px; border-radius: 8px;
+    }
+    .trip-route { font-size: 16px; font-weight: 700; margin: 4px 0; }
+    .trip-meta { font-size: 13px; color: var(--muted); margin: 3px 0; }
+    .trip-grid {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+      margin: 10px 0; padding: 8px; background: #f8fafc; border-radius: 10px; font-size: 13px;
+    }
+    .trip-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+
+    .hidden { display: none; }
+    .empty { text-align: center; color: var(--muted); padding: 24px 10px; font-size: 14px; }
+
+    /* Print / PDF Styles */
+    @media print {
+      body { background: #fff; padding: 0; }
+      .header, .tabs, #formSection, .filter-bar, .trip-actions, .no-print { display: none !important; }
+      #historySection { display: block !important; }
+      .container { max-width: 100%; padding: 0; }
+      .card { box-shadow: none; border: none; padding: 0; }
+      .trip-item { break-inside: avoid; border: 1px solid #94a3b8; margin-bottom: 12px; }
+      .print-title { display: block !important; text-align: center; margin-bottom: 14px; }
+    }
+    .print-title { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-top">
+      <div class="app-icon">🚛</div>
+      <div>
+        <h1>मेरी गाड़ी ट्रिप बुक</h1>
+        <p>गाड़ी नंबर, ट्रिप, किलोमीटर, डीजल और रोड खर्च का हिसाब</p>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat-box">
+        <div class="stat-val" id="totalTrips">0</div>
+        <div class="stat-label">कुल ट्रिप</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-val" id="totalKm">0</div>
+        <div class="stat-label">कुल किलोमीटर</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" id="tabForm" onclick="switchTab('form')">+ नई ट्रिप</button>
+    <button class="tab-btn" id="tabHistory" onclick="switchTab('history')">पुराना हिसाब</button>
+  </div>
+
+  <div class="container">
+    <!-- Form Section -->
+    <div id="formSection" class="card">
+      <div id="editBanner" class="edit-banner">✏️ आप पुरानी ट्रिप एडिट कर रहे हैं — बदलाव करके "अपडेट करें" दबाएं।</div>
+      <h2 id="formHeading">नई ट्रिप की जानकारी</h2>
+
+      <div class="field">
+        <label for="vehicleNo">गाड़ी नंबर (Vehicle Number)</label>
+        <input type="text" id="vehicleNo" placeholder="जैसे: MP04HE1234" list="savedVehicles" />
+        <datalist id="savedVehicles"></datalist>
+        <button type="button" class="clear-chip" onclick="clearVehicle()">× सेव गाड़ी नंबर हटाएं</button>
+      </div>
+
+      <div class="field">
+        <label for="fromPlace">गाड़ी कहाँ से चली?</label>
+        <input type="text" id="fromPlace" placeholder="जैसे: भोपाल" />
+      </div>
+
+      <div class="field">
+        <label for="toPlace">कहाँ तक गई?</label>
+        <input type="text" id="toPlace" placeholder="जैसे: मुंबई" />
+      </div>
+
+      <div class="field">
+        <label for="returnPlace">वापस कहाँ आई?</label>
+        <input type="text" id="returnPlace" placeholder="जैसे: भोपाल" />
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="startDate">जाने की तारीख</label>
+          <input type="date" id="startDate" />
+        </div>
+        <div class="field">
+          <label for="endDate">वापसी की तारीख</label>
+          <input type="date" id="endDate" />
+        </div>
+      </div>
+      <button type="button" class="clear-chip" style="margin-bottom:12px;" onclick="clearDates()">× सेव तारीख हटाएं</button>
+
+      <h2>किलोमीटर का हिसाब</h2>
+      <div class="row-2">
+        <div class="field">
+          <label for="startMeter">शुरुआती मीटर रीडिंग</label>
+          <input type="number" id="startMeter" placeholder="50000" oninput="calcKm()" />
+        </div>
+        <div class="field">
+          <label for="endMeter">अंतिम मीटर रीडिंग</label>
+          <input type="number" id="endMeter" placeholder="50650" oninput="calcKm()" />
+        </div>
+      </div>
+      <button type="button" class="clear-chip" onclick="clearReadings()">× सेव रीडिंग हटाएं</button>
+
+      <div class="km-box">
+        <small>कुल चले किलोमीटर</small>
+        <div id="liveKm">0 KM</div>
+      </div>
+
+      <div class="row-2">
+        <div class="field">
+          <label for="diesel">कुल डीजल (लीटर)</label>
+          <input type="number" id="diesel" placeholder="जैसे: 100" step="0.01" />
+        </div>
+        <div class="field">
+          <label for="dieselCost">डीजल खर्च (₹)</label>
+          <input type="number" id="dieselCost" placeholder="जैसे: 9500" step="0.01" />
+        </div>
+      </div>
+
+      <h2>रोड खर्च का हिसाब (पूरी ट्रिप)</h2>
+      <div class="row-2">
+        <div class="field">
+          <label for="roadGiven">रोड खर्च मिला (₹)</label>
+          <input type="number" id="roadGiven" placeholder="जैसे: 15000" step="0.01" />
+        </div>
+        <div class="field">
+          <label for="roadSpent">रोड खर्च हुआ (₹)</label>
+          <input type="number" id="roadSpent" placeholder="जैसे: 12000" step="0.01" />
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="notes">नोट्स / अतिरिक्त जानकारी (ऐच्छिक)</label>
+        <textarea id="notes" rows="2" placeholder="टोल, लोडिंग/अनलोडिंग, ड्राइवर नाम आदि..."></textarea>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="saveBtn" onclick="saveTrip()">💾 ट्रिप सेव करें</button>
+      <button type="button" class="btn btn-secondary hidden" id="cancelEditBtn" onclick="cancelEdit()">रद्द करें (नई ट्रिप पर वापस जाएं)</button>
+    </div>
+
+    <!-- History Section -->
+    <div id="historySection" class="card hidden">
+      <div class="print-title">
+        <h2 style="margin:0;">मेरी गाड़ी ट्रिप बुक — ट्रिप रिपोर्ट</h2>
+        <p style="margin:4px 0 0;font-size:13px;" id="printDate"></p>
+      </div>
+
+      <h2 class="no-print">पुराना हिसाब (एडिट / PDF)</h2>
+      <div class="filter-bar no-print">
+        <input type="text" id="searchInput" placeholder="गाड़ी नंबर या शहर से खोजें..." oninput="renderTrips()" />
+        <button type="button" class="btn-small btn-pdf" onclick="printAllPdf()">📄 पूरी शीट PDF</button>
+        <button type="button" class="btn-small btn-secondary" onclick="exportCsv()">⬇️ CSV डाउनलोड</button>
+      </div>
+
+      <div id="tripsList"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "meri_gadi_trips_v2";
+    let editingId = null;
+
+    function getTrips() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; }
+      catch { return []; }
+    }
+
+    function setTrips(trips) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(trips));
+    }
+
+    function formatDate(d) {
+      if (!d) return "-";
+      const parts = d.split("-");
+      return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : d;
+    }
+
+    function calcKm() {
+      const s = parseFloat(document.getElementById("startMeter").value) || 0;
+      const e = parseFloat(document.getElementById("endMeter").value) || 0;
+      const diff = e > s ? e - s : 0;
+      document.getElementById("liveKm").textContent = `${diff} KM`;
+      return diff;
+    }
+
+    function saveDraftPrefs() {
+      localStorage.setItem("saved_vehicle_no", document.getElementById("vehicleNo").value.trim());
+      localStorage.setItem("saved_start_date", document.getElementById("startDate").value);
+      localStorage.setItem("saved_end_date", document.getElementById("endDate").value);
+      localStorage.setItem("saved_start_meter", document.getElementById("startMeter").value);
+      localStorage.setItem("saved_end_meter", document.getElementById("endMeter").value);
+    }
+
+    function loadDraftPrefs() {
+      const v = localStorage.getItem("saved_vehicle_no");
+      const sd = localStorage.getItem("saved_start_date");
+      const ed = localStorage.getItem("saved_end_date");
+      const sm = localStorage.getItem("saved_start_meter");
+      const em = localStorage.getItem("saved_end_meter");
+      if (v) document.getElementById("vehicleNo").value = v;
+      if (sd) document.getElementById("startDate").value = sd;
+      if (ed) document.getElementById("endDate").value = ed;
+      if (sm) document.getElementById("startMeter").value = sm;
+      if (em) document.getElementById("endMeter").value = em;
+      calcKm();
+    }
+
+    ["vehicleNo", "startDate", "endDate", "startMeter", "endMeter"].forEach(id => {
+      document.getElementById(id).addEventListener("change", saveDraftPrefs);
+    });
+
+    function clearVehicle() {
+      document.getElementById("vehicleNo").value = "";
+      localStorage.removeItem("saved_vehicle_no");
+    }
+    function clearDates() {
+      document.getElementById("startDate").value = "";
+      document.getElementById("endDate").value = "";
+      localStorage.removeItem("saved_start_date");
+      localStorage.removeItem("saved_end_date");
+    }
+    function clearReadings() {
+      document.getElementById("startMeter").value = "";
+      document.getElementById("endMeter").value = "";
+      localStorage.removeItem("saved_start_meter");
+      localStorage.removeItem("saved_end_meter");
+      calcKm();
+    }
+
+    function updateVehicleDatalist() {
+      const trips = getTrips();
+      const vehicles = [...new Set(trips.map(t => t.vehicleNo).filter(Boolean))];
+      const dl = document.getElementById("savedVehicles");
+      dl.innerHTML = vehicles.map(v => `<option value="${v}">`).join("");
+    }
+
+    function updateStats() {
+      const trips = getTrips();
+      document.getElementById("totalTrips").textContent = trips.length;
+      const totalKm = trips.reduce((sum, t) => sum + (Number(t.totalKm) || 0), 0);
+      document.getElementById("totalKm").textContent = totalKm;
+    }
+
+    function saveTrip() {
+      const vehicleNo = document.getElementById("vehicleNo").value.trim().toUpperCase();
+      const fromPlace = document.getElementById("fromPlace").value.trim();
+      const toPlace = document.getElementById("toPlace").value.trim();
+      const returnPlace = document.getElementById("returnPlace").value.trim();
+      const startDate = document.getElementById("startDate").value;
+      const endDate = document.getElementById("endDate").value;
+      const startMeter = parseFloat(document.getElementById("startMeter").value) || 0;
+      const endMeter = parseFloat(document.getElementById("endMeter").value) || 0;
+      const totalKm = calcKm();
+      const diesel = parseFloat(document.getElementById("diesel").value) || 0;
+      const dieselCost = parseFloat(document.getElementById("dieselCost").value) || 0;
+      const roadGiven = parseFloat(document.getElementById("roadGiven").value) || 0;
+      const roadSpent = parseFloat(document.getElementById("roadSpent").value) || 0;
+      const notes = document.getElementById("notes").value.trim();
+
+      if (!fromPlace || !toPlace) {
+        alert("कृपया कम से कम 'गाड़ी कहाँ से चली' और 'कहाँ तक गई' भरें।");
+        return;
+      }
+
+      const trips = getTrips();
+      const tripData = {
+        id: editingId || Date.now().toString(),
+        vehicleNo: vehicleNo || "बिना नंबर",
+        fromPlace, toPlace, returnPlace,
+        startDate, endDate,
+        startMeter, endMeter, totalKm,
+        diesel, dieselCost,
+        roadGiven, roadSpent,
+        balance: roadGiven - roadSpent,
+        notes,
+        updatedAt: new Date().toLocaleString("en-IN")
+      };
+
+      if (editingId) {
+        const idx = trips.findIndex(t => t.id === editingId);
+        if (idx !== -1) trips[idx] = tripData;
+        alert("ट्रिप अपडेट हो गई!");
+        editingId = null;
+        resetEditUI();
+      } else {
+        trips.unshift(tripData);
+        saveDraftPrefs();
+        alert("नई ट्रिप सेव हो गई!");
+      }
+
+      setTrips(trips);
+      updateStats();
+      updateVehicleDatalist();
+
+      // Clear trip-specific fields
+      document.getElementById("fromPlace").value = "";
+      document.getElementById("toPlace").value = "";
+      document.getElementById("returnPlace").value = "";
+      document.getElementById("diesel").value = "";
+      document.getElementById("dieselCost").value = "";
+      document.getElementById("roadGiven").value = "";
+      document.getElementById("roadSpent").value = "";
+      document.getElementById("notes").value = "";
+
+      renderTrips();
+      switchTab("history");
+    }
+
+    function editTrip(id) {
+      const trip = getTrips().find(t => t.id === id);
+      if (!trip) return;
+
+      editingId = id;
+      document.getElementById("vehicleNo").value = trip.vehicleNo === "बिना नंबर" ? "" : trip.vehicleNo;
+      document.getElementById("fromPlace").value = trip.fromPlace || "";
+      document.getElementById("toPlace").value = trip.toPlace || "";
+      document.getElementById("returnPlace").value = trip.returnPlace || "";
+      document.getElementById("startDate").value = trip.startDate || "";
+      document.getElementById("endDate").value = trip.endDate || "";
+      document.getElementById("startMeter").value = trip.startMeter || "";
+      document.getElementById("endMeter").value = trip.endMeter || "";
+      calcKm();
+      document.getElementById("diesel").value = trip.diesel || "";
+      document.getElementById("dieselCost").value = trip.dieselCost || "";
+      document.getElementById("roadGiven").value = trip.roadGiven || "";
+      document.getElementById("roadSpent").value = trip.roadSpent || "";
+      document.getElementById("notes").value = trip.notes || "";
+
+      document.getElementById("editBanner").style.display = "block";
+      document.getElementById("formHeading").textContent = "पुरानी ट्रिप एडिट करें";
+      document.getElementById("saveBtn").textContent = "✅ बदलाव अपडेट करें";
+      document.getElementById("cancelEditBtn").classList.remove("hidden");
+
+      switchTab("form");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function resetEditUI() {
+      document.getElementById("editBanner").style.display = "none";
+      document.getElementById("formHeading").textContent = "नई ट्रिप की जानकारी";
+      document.getElementById("saveBtn").textContent = "💾 ट्रिप सेव करें";
+      document.getElementById("cancelEditBtn").classList.add("hidden");
+    }
+
+    function cancelEdit() {
+      editingId = null;
+      resetEditUI();
+      loadDraftPrefs();
+      document.getElementById("fromPlace").value = "";
+      document.getElementById("toPlace").value = "";
+      document.getElementById("returnPlace").value = "";
+      document.getElementById("diesel").value = "";
+      document.getElementById("dieselCost").value = "";
+      document.getElementById("roadGiven").value = "";
+      document.getElementById("roadSpent").value = "";
+      document.getElementById("notes").value = "";
+    }
+
+    function deleteTrip(id) {
+      if (!confirm("क्या आप वाकई यह ट्रिप हटाना चाहते हैं?")) return;
+      const trips = getTrips().filter(t => t.id !== id);
+      setTrips(trips);
+      updateStats();
+      updateVehicleDatalist();
+      renderTrips();
+    }
+
+    function renderTrips() {
+      const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+      const trips = getTrips().filter(t => {
+        if (!q) return true;
+        return (t.vehicleNo || "").toLowerCase().includes(q)
+          || (t.fromPlace || "").toLowerCase().includes(q)
+          || (t.toPlace || "").toLowerCase().includes(q)
+          || (t.returnPlace || "").toLowerCase().includes(q);
+      });
+
+      const list = document.getElementById("tripsList");
+      if (trips.length === 0) {
+        list.innerHTML = `<div class="empty">अभी कोई ट्रिप सेव नहीं है।</div>`;
+        return;
+      }
+
+      list.innerHTML = trips.map(t => `
+        <div class="trip-item">
+          <div class="trip-head">
+            <span class="vehicle-badge">🚛 ${t.vehicleNo || "बिना नंबर"}</span>
+            <span style="font-size:12px;color:#64748b;">${formatDate(t.startDate)} - ${formatDate(t.endDate)}</span>
+          </div>
+          <div class="trip-route">${t.fromPlace} → ${t.toPlace}${t.returnPlace ? " → " + t.returnPlace : ""}</div>
+          <div class="trip-grid">
+            <div><strong>मीटर:</strong> ${t.startMeter} - ${t.endMeter}</div>
+            <div><strong>कुल KM:</strong> ${t.totalKm} KM</div>
+            <div><strong>डीजल:</strong> ${t.diesel} L (₹${t.dieselCost || 0})</div>
+            <div><strong>रोड खर्च:</strong> मिला ₹${t.roadGiven} | हुआ ₹${t.roadSpent}</div>
+            <div><strong>बचत/बैलेंस:</strong> ₹${(t.roadGiven - t.roadSpent).toFixed(2)}</div>
+            <div><strong>अपडेट:</strong> ${t.updatedAt || "-"}</div>
+          </div>
+          ${t.notes ? `<div class="trip-meta"><strong>नोट्स:</strong> ${t.notes}</div>` : ""}
+          <div class="trip-actions no-print">
+            <button type="button" class="btn-small btn-edit" onclick="editTrip('${t.id}')">✏️ एडिट करें</button>
+            <button type="button" class="btn-small btn-pdf" onclick="printSingleTrip('${t.id}')">📄 PDF</button>
+            <button type="button" class="btn-small btn-del" onclick="deleteTrip('${t.id}')">🗑️ हटाएं</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function printAllPdf() {
+      document.getElementById("printDate").textContent = "तारीख: " + new Date().toLocaleString("en-IN");
+      window.print();
+    }
+
+    function printSingleTrip(id) {
+      const t = getTrips().find(x => x.id === id);
+      if (!t) return;
+      const w = window.open("", "_blank");
+      w.document.write(`
+        <html lang="hi">
+        <head>
+          <meta charset="UTF-8" />
+          <title>ट्रिप रिपोर्ट - ${t.vehicleNo}</title>
+          <style>
+            body { font-family: system-ui, sans-serif; padding: 24px; color: #1e293b; }
+            h1 { margin: 0 0 6px; color: #0b4f6c; }
+            table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+            th, td { border: 1px solid #94a3b8; padding: 10px; text-align: left; }
+            th { background: #e2e8f0; width: 40%; }
+          </style>
+        </head>
+        <body>
+          <h1>मेरी गाड़ी ट्रिप बुक — ट्रिप रिपोर्ट</h1>
+          <p>गाड़ी नंबर: <strong>${t.vehicleNo}</strong> | प्रिंट समय: ${new Date().toLocaleString("en-IN")}</p>
+          <table>
+            <tr><th>कहाँ से चली</th><td>${t.fromPlace}</td></tr>
+            <tr><th>कहाँ तक गई</th><td>${t.toPlace}</td></tr>
+            <tr><th>वापस कहाँ आई</th><td>${t.returnPlace || "-"}</td></tr>
+            <tr><th>जाने / वापसी की तारीख</th><td>${formatDate(t.startDate)} से ${formatDate(t.endDate)}</td></tr>
+            <tr><th>मीटर रीडिंग</th><td>${t.startMeter} से ${t.endMeter}</td></tr>
+            <tr><th>कुल चले किलोमीटर</th><td><strong>${t.totalKm} KM</strong></td></tr>
+            <tr><th>डीजल</th><td>${t.diesel} लीटर (खर्च: ₹${t.dieselCost || 0})</td></tr>
+            <tr><th>रोड खर्च मिला</th><td>₹${t.roadGiven}</td></tr>
+            <tr><th>रोड खर्च हुआ</th><td>₹${t.roadSpent}</td></tr>
+            <tr><th>बचत / बैलेंस</th><td><strong>₹${(t.roadGiven - t.roadSpent).toFixed(2)}</strong></td></tr>
+            <tr><th>नोट्स</th><td>${t.notes || "-"}</td></tr>
+          </table>
+          <script>window.onload = function(){ window.print(); }<\/script>
+        </body>
+        </html>
+      `);
+      w.document.close();
+    }
+
+    function exportCsv() {
+      const trips = getTrips();
+      if (!trips.length) { alert("डाउनलोड के लिए कोई ट्रिप नहीं है।"); return; }
+      const headers = ["गाड़ी नंबर","कहाँ से","कहाँ तक","वापसी","जाने की तारीख","वापसी की तारीख","शुरुआती मीटर","अंतिम मीटर","कुल KM","डीजल (L)","डीजल खर्च","रोड खर्च मिला","रोड खर्च हुआ","बैलेंस","नोट्स"];
+      const rows = trips.map(t => [
+        t.vehicleNo, t.fromPlace, t.toPlace, t.returnPlace,
+        formatDate(t.startDate), formatDate(t.endDate),
+        t.startMeter, t.endMeter, t.totalKm,
+        t.diesel, t.dieselCost || 0, t.roadGiven, t.roadSpent,
+        (t.roadGiven - t.roadSpent).toFixed(2),
+        (t.notes || "").replace(/,/g, " ")
+      ]);
+      const csv = "\uFEFF" + [headers, ...rows].map(r => r.join(",")).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "meri-gadi-trip-sheet.csv";
+      a.click();
+    }
+
+    function switchTab(tab) {
+      const isForm = tab === "form";
+      document.getElementById("formSection").classList.toggle("hidden", !isForm);
+      document.getElementById("historySection").classList.toggle("hidden", isForm);
+      document.getElementById("tabForm").classList.toggle("active", isForm);
+      document.getElementById("tabHistory").classList.toggle("active", !isForm);
+      if (!isForm) renderTrips();
+    }
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("sw.js").catch(() => {});
+    }
+
+    loadDraftPrefs();
+    updateStats();
+    updateVehicleDatalist();
+    renderTrips();
+  </script>
+</body>
+</html>
