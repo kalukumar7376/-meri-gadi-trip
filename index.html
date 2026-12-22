@@ -767,4 +767,13 @@
     renderTrips();
   </script>
 </body>
-</html>
+</html>    function deleteTrip(id) {
+      if (!confirm("क्या आप वाकई इस ट्रिप को डिलीट करना चाहते हैं?")) return;
+      const targetId = String(id);
+      const trips = getTrips().filter(t => String(t.id) !== targetId);
+      setTrips(trips);
+      updateStats();
+      updateVehicleDatalist();
+      renderTrips();
+    }
+
