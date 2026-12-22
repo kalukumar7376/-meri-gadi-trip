@@ -1,4 +1,4 @@
-const CACHE_NAME = "trip-book-v8";
+const CACHE_NAME = "trip-book-v9";
 const ASSETS = ["./", "./index.html", "./manifest.webmanifest"];
 
 self.addEventListener("install", (event) => {
